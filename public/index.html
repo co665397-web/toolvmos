@@ -1,150 +1,519 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VMOS Share Manager</title>
-<style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#1e1e2e;color:#cdd6f4;min-height:100vh}
-  header{background:#181825;padding:14px 20px;border-bottom:1px solid #313244;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-  h1{margin:0;font-size:17px}
-  .container{max-width:900px;margin:0 auto;padding:20px}
-  .login{background:#181825;padding:24px;border-radius:12px;border:1px solid #313244;max-width:400px;margin:50px auto}
-  .login input{width:100%;padding:10px 12px;background:#11111b;border:1px solid #45475a;border-radius:8px;color:#cdd6f4;font-size:14px;margin-bottom:12px;outline:none}
-  .login input:focus{border-color:#89b4fa}
-  .login button{width:100%;padding:10px;background:#89b4fa;color:#1e1e2e;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
-  .link-card{background:#181825;border:1px solid #313244;border-radius:10px;padding:14px;margin-bottom:12px}
-  .link-header{display:flex;justify-content:space-between;font-size:12px;color:#a6adc8;margin-bottom:10px;flex-wrap:wrap;gap:6px}
-  .link-header .expiry{color:#f9e2af}
-  .link-header .countdown{color:#a6e3a1;font-weight:bold}
-  .link-header .expired{color:#f38ba8;font-weight:bold}
-  .link-body{display:flex;gap:8px}
-  .link-body input{flex:1;background:#11111b;border:1px solid #45475a;padding:8px 10px;border-radius:6px;color:#a6e3a1;font-size:12px;outline:none;font-family:monospace}
-  .btn-copy{background:#89b4fa;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;color:#1e1e2e;font-size:12px}
-  .btn-del{background:#f38ba8;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:bold;color:#1e1e2e;font-size:12px}
-  .email-tag{color:#cba6f7;font-size:11px;margin-top:6px;word-break:break-all}
-  .empty{text-align:center;padding:60px 20px;color:#6c7086}
-  .toolbar{display:flex;gap:8px;margin-bottom:16px;align-items:center}
-  .toolbar button{background:#313244;border:1px solid #45475a;color:#cdd6f4;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px}
-  .error{color:#f38ba8;font-size:13px;margin-top:8px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VMOS Share Manager</title>
+    <style>
+        :root {
+            --bg-base: #11111b;
+            --bg-surface: #1e1e2e;
+            --bg-header: #181825;
+            --text-main: #cdd6f4;
+            --text-muted: #a6adc8;
+            --accent-blue: #89b4fa;
+            --accent-green: #a6e3a1;
+            --accent-red: #f38ba8;
+            --border-color: #313244;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ================= HEADER ================= */
+        header {
+            background-color: var(--bg-header);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        header h1 {
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-logout {
+            background-color: var(--accent-red);
+            color: var(--bg-base);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-logout:hover { opacity: 0.8; }
+
+        /* ================= LOGIN ================= */
+        #login-view {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            background-color: var(--bg-surface);
+            padding: 30px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+
+        .login-box h2 {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: #f5f5f5;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: none;
+            background-color: var(--accent-blue);
+            color: var(--bg-base);
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .login-box button:hover { opacity: 0.8; }
+
+        /* ================= MAIN DASHBOARD ================= */
+        #main-view {
+            display: none;
+            flex: 1;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-reload {
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-reload:hover { background-color: var(--border-color); }
+
+        .link-count {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Link List */
+        #link-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .link-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .link-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .link-expiry {
+            color: var(--accent-green);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .link-saved {
+            color: var(--text-muted);
+        }
+
+        .link-body {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .link-input {
+            flex: 1;
+            background-color: var(--bg-base);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+            font-family: monospace;
+        }
+
+        .btn-action {
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--bg-base);
+            transition: 0.2s;
+        }
+        .btn-action:hover { opacity: 0.8; }
+        .btn-open { background-color: var(--accent-green); }
+        .btn-copy { background-color: var(--accent-blue); }
+        .btn-delete { 
+            background-color: var(--accent-red); 
+            padding: 8px 12px;
+        }
+
+        /* ================= MODAL IFRAME ================= */
+        .vmos-modal {
+            display: none; 
+            position: fixed; 
+            z-index: 99999; 
+            left: 0; top: 0; 
+            width: 100%; height: 100%; 
+            background-color: rgba(0,0,0,0.85); 
+            backdrop-filter: blur(4px);
+        }
+        
+        .vmos-modal-content {
+            position: relative;
+            background-color: var(--bg-surface);
+            margin: 2% auto;
+            padding: 0;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            width: 95%; 
+            max-width: 1200px;
+            height: 92vh;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .vmos-modal-header {
+            padding: 12px 20px;
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 10px 10px 0 0;
+            font-weight: bold;
+        }
+
+        .vmos-close {
+            color: var(--accent-red);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .vmos-iframe-container {
+            flex: 1;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 0 0 10px 10px;
+            background: #fff;
+        }
+
+        .vmos-iframe-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+        }
+    </style>
 </head>
 <body>
-<header>
-  <h1>🔗 VMOS Share Manager</h1>
-  <button id="logoutBtn" style="background:#f38ba8;border:none;color:#1e1e2e;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:bold;display:none" onclick="logout()">Đăng xuất</button>
-</header>
 
-<div class="container">
-  <div class="login" id="loginBox">
-    <h2 style="margin:0 0 14px;font-size:16px">Nhập API Key</h2>
-    <input id="apiKeyInput" type="password" placeholder="API Key..." autocomplete="off">
-    <button onclick="login()">Đăng nhập</button>
-    <div class="error" id="loginError"></div>
-  </div>
-  <div id="mainBox" style="display:none">
-    <div class="toolbar">
-      <button onclick="loadLinks()">🔄 Tải lại</button>
-      <span id="countInfo" style="margin-left:auto;font-size:13px;color:#a6adc8"></span>
+    <!-- HEADER -->
+    <header>
+        <h1>🔗 VMOS Share Manager</h1>
+        <button class="btn-logout" id="btn-logout" style="display:none;" onclick="logout()">Đăng xuất</button>
+    </header>
+
+    <!-- VIEW ĐĂNG NHẬP -->
+    <div id="login-view">
+        <div class="login-box">
+            <h2>Nhập API Key</h2>
+            <input type="password" id="api-key-input" placeholder="Nhập API Key của bạn...">
+            <button onclick="handleLogin()">Đăng nhập</button>
+        </div>
     </div>
-    <div id="linksList"></div>
-  </div>
-</div>
 
-<script>
-let apiKey = localStorage.getItem('vmos_api_key') || '';
+    <!-- VIEW DANH SÁCH LINK -->
+    <div id="main-view">
+        <div class="toolbar">
+            <button class="btn-reload" onclick="fetchLinks()">🔄 Tải lại</button>
+            <span class="link-count" id="link-count">0 liên kết</span>
+        </div>
+        
+        <div class="spinner" id="loading">Đang tải dữ liệu...</div>
+        <div id="link-list">
+            <!-- Link cards sẽ được render ở đây bằng JS -->
+        </div>
+    </div>
 
-async function login() {
-  const k = document.getElementById('apiKeyInput').value.trim();
-  if (!k) return;
-  apiKey = k; localStorage.setItem('vmos_api_key', k);
-  await tryLoad();
-}
+    <!-- MODAL CỬA SỔ NỔI -->
+    <div id="vmosModal" class="vmos-modal">
+        <div class="vmos-modal-content">
+            <div class="vmos-modal-header">
+                <span>🌐 Xem trước liên kết chia sẻ</span>
+                <span class="vmos-close" onclick="closeVmosModal()">&times;</span>
+            </div>
+            <div class="vmos-iframe-container">
+                <iframe id="vmosIframe" src="" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
 
-async function tryLoad() {
-  try {
-    const res = await fetch('/api/links', { headers: { 'X-Api-Key': apiKey } });
-    if (res.status === 401) {
-      document.getElementById('loginError').textContent = 'API Key không đúng!';
-      document.getElementById('loginBox').style.display = 'block';
-      document.getElementById('mainBox').style.display = 'none';
-      document.getElementById('logoutBtn').style.display = 'none';
-      return;
-    }
-    renderLinks(await res.json());
-    document.getElementById('loginBox').style.display = 'none';
-    document.getElementById('mainBox').style.display = 'block';
-    document.getElementById('logoutBtn').style.display = 'block';
-  } catch (e) {
-    document.getElementById('loginError').textContent = 'Lỗi: ' + e.message;
-  }
-}
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // === CẤU HÌNH API (Đổi lại nếu route backend của bạn khác) ===
+        const API_BASE = '/api'; 
+        
+        let currentApiKey = localStorage.getItem('vmos_api_key') || '';
+        let linksData = [];
+        let timerInterval = null;
 
-function logout() {
-  apiKey = ''; localStorage.removeItem('vmos_api_key'); location.reload();
-}
+        // === XỬ LÝ ĐĂNG NHẬP ===
+        function handleLogin() {
+            const key = document.getElementById('api-key-input').value.trim();
+            if(!key) return alert('Vui lòng nhập API Key!');
+            
+            currentApiKey = key;
+            localStorage.setItem('vmos_api_key', key);
+            checkAuth();
+        }
 
-function fmt(ms) {
-  if (ms <= 0) return 'Đã hết hạn';
-  const t = Math.floor(ms/1000);
-  const d = Math.floor(t/86400), h = Math.floor(t%86400/3600), m = Math.floor(t%3600/60), s = t%60;
-  const r = [];
-  if (d) r.push(d+'n'); if (h) r.push(h+'h'); if (m) r.push(m+'m'); if (s && !d) r.push(s+'s');
-  return r.join(' ') || '0s';
-}
+        function logout() {
+            localStorage.removeItem('vmos_api_key');
+            currentApiKey = '';
+            document.getElementById('login-view').style.display = 'flex';
+            document.getElementById('main-view').style.display = 'none';
+            document.getElementById('btn-logout').style.display = 'none';
+            document.getElementById('api-key-input').value = '';
+            if(timerInterval) clearInterval(timerInterval);
+        }
 
-function renderLinks(links) {
-  const list = document.getElementById('linksList');
-  document.getElementById('countInfo').textContent = links.length + ' liên kết';
-  if (!links.length) {
-    list.innerHTML = '<div class="empty">📭 Chưa có liên kết nào<br><small>Dùng tool trên VMOS để đẩy liên kết lên</small></div>';
-    return;
-  }
-  list.innerHTML = links.map(item => {
-    const exp = item.expiryMs > 0 ? new Date(item.expiryMs).toLocaleString('vi-VN') : '';
-    const cd = item.expiryMs > 0 ? (item.expiryMs > Date.now() ? fmt(item.expiryMs - Date.now()) : 'Đã hết hạn') : '';
-    const cls = (item.expiryMs > 0 && item.expiryMs <= Date.now()) ? 'expired' : 'countdown';
-    return `<div class="link-card">
-      <div class="link-header">
-        <span class="expiry">⏳ ${item.time || exp || 'Không rõ'} · Lưu lúc ${new Date(item.savedAt).toLocaleString('vi-VN')}</span>
-        ${cd ? `<span class="${cls}" data-expiry="${item.expiryMs}">${cd}</span>` : ''}
-      </div>
-      <div class="link-body">
-        <input type="text" value="${item.link}" readonly onclick="this.select()">
-        <button class="btn-copy" data-link="${item.link}">Copy</button>
-        <button class="btn-del" data-id="${item.id}">🗑️</button>
-      </div>
-      ${item.email ? `<div class="email-tag">📧 ${item.email}</div>` : ''}
-    </div>`;
-  }).join('');
+        function checkAuth() {
+            if(currentApiKey) {
+                document.getElementById('login-view').style.display = 'none';
+                document.getElementById('main-view').style.display = 'block';
+                document.getElementById('btn-logout').style.display = 'block';
+                fetchLinks();
+            } else {
+                document.getElementById('login-view').style.display = 'flex';
+                document.getElementById('main-view').style.display = 'none';
+                document.getElementById('btn-logout').style.display = 'none';
+            }
+        }
 
-  list.querySelectorAll('.btn-copy').forEach(b => b.onclick = () => {
-    navigator.clipboard.writeText(b.dataset.link);
-    const o = b.textContent; b.textContent = '✓ Đã chép';
-    setTimeout(() => b.textContent = o, 1500);
-  });
-  list.querySelectorAll('.btn-del').forEach(b => b.onclick = async () => {
-    if (!confirm('Xóa liên kết này?')) return;
-    await fetch('/api/links/' + b.dataset.id, { method:'DELETE', headers:{'X-Api-Key':apiKey} });
-    loadLinks();
-  });
-}
+        // === GỌI API LẤY DANH SÁCH LINK ===
+        async function fetchLinks() {
+            const loading = document.getElementById('loading');
+            const list = document.getElementById('link-list');
+            
+            loading.style.display = 'block';
+            list.innerHTML = '';
 
-async function loadLinks() { await tryLoad(); }
+            try {
+                // Thay đổi endpoint này nếu server.js của bạn dùng route khác
+                const res = await fetch(`${API_BASE}/links`, {
+                    headers: { 'x-api-key': currentApiKey } 
+                });
 
-setInterval(() => {
-  document.querySelectorAll('.countdown,.expired').forEach(el => {
-    const exp = parseInt(el.dataset.expiry); if (!exp) return;
-    const r = exp - Date.now();
-    el.textContent = r > 0 ? fmt(r) : 'Đã hết hạn';
-    if (r <= 0) el.className = 'expired';
-  });
-}, 1000);
+                if(res.status === 401 || res.status === 403) {
+                    alert('API Key không hợp lệ hoặc đã hết hạn!');
+                    return logout();
+                }
 
-setInterval(() => { if (apiKey && document.getElementById('mainBox').style.display !== 'none') loadLinks(); }, 30000);
+                if(!res.ok) throw new Error('Lỗi tải dữ liệu');
 
-if (apiKey) tryLoad();
-</script>
+                linksData = await res.json();
+                renderLinks();
+            } catch (error) {
+                console.error(error);
+                list.innerHTML = `<div style="color:var(--accent-red); text-align:center; padding:20px;">Lỗi kết nối đến Server! (${error.message})</div>`;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // === RENDER GIAO DIỆN ===
+        function renderLinks() {
+            const list = document.getElementById('link-list');
+            document.getElementById('link-count').textContent = `${linksData.length} liên kết`;
+            list.innerHTML = '';
+
+            if(linksData.length === 0) {
+                list.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:20px;">Chưa có liên kết nào.</div>`;
+                return;
+            }
+
+            linksData.forEach((item, index) => {
+                // Lưu ý: Tùy thuộc vào data trả về từ server (id, link, expiryMs, time...), bạn cần map lại cho đúng.
+                // Ở đây tôi giả định data trả về có dạng: { id, link, expiryMs, saved }
+                const linkId = item.id || index;
+                const linkUrl = item.link || item.url || '';
+                const expiryMs = item.expiryMs || Date.now();
+                
+                const card = document.createElement('div');
+                card.className = 'link-card';
+                card.innerHTML = `
+                    <div class="link-header">
+                        <div class="link-expiry">
+                            ⏳ <span class="countdown" data-exp="${expiryMs}">Đang tính...</span>
+                        </div>
+                        <div class="link-saved">
+                            Lưu lúc: ${item.saved || new Date().toLocaleString('vi-VN')}
+                        </div>
+                    </div>
+                    <div class="link-body">
+                        <input type="text" class="link-input" value="${linkUrl}" readonly onclick="this.select()">
+                        <button class="btn-action btn-open" onclick="openVmosModal('${linkUrl}')">Mở</button>
+                        <button class="btn-action btn-copy" onclick="copyLink(this, '${linkUrl}')">Copy</button>
+                        <button class="btn-action btn-delete" onclick="deleteLink('${linkId}')">🗑️</button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+
+            startCountdown();
+        }
+
+        // === ĐẾM NGƯỢC THỜI GIAN ===
+        function startCountdown() {
+            if(timerInterval) clearInterval(timerInterval);
+            
+            const updateTime = () => {
+                document.querySelectorAll('.countdown').forEach(el => {
+                    const exp = parseInt(el.dataset.exp);
+                    const now = Date.now();
+                    const diff = exp - now;
+
+                    if (diff <= 0) {
+                        el.textContent = 'Hết hạn';
+                        el.style.color = 'var(--accent-red)';
+                    } else {
+                        const h = Math.floor(diff / 3600000);
+                        const m = Math.floor((diff % 3600000) / 60000);
+                        const s = Math.floor((diff % 60000) / 1000);
+                        el.textContent = `${h}h ${m}m ${s}s`;
+                        el.style.color = 'var(--accent-green)';
+                    }
+                });
+            };
+            updateTime();
+            timerInterval = setInterval(updateTime, 1000);
+        }
+
+        // === CÁC HÀM TIỆN ÍCH ===
+        function copyLink(btn, text) {
+            navigator.clipboard.writeText(text);
+            const oldText = btn.textContent;
+            btn.textContent = 'Đã chép';
+            setTimeout(() => btn.textContent = oldText, 1500);
+        }
+
+        async function deleteLink(id) {
+            if(!confirm('Bạn có chắc chắn muốn xóa link này?')) return;
+            try {
+                // Thay đổi endpoint này nếu server.js của bạn dùng route khác
+                const res = await fetch(`${API_BASE}/links/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'x-api-key': currentApiKey }
+                });
+                if(res.ok) {
+                    fetchLinks(); // Tải lại danh sách
+                } else {
+                    alert('Xóa thất bại!');
+                }
+            } catch (e) {
+                alert('Lỗi kết nối khi xóa!');
+            }
+        }
+
+        // === XỬ LÝ CỬA SỔ NỔI (MODAL) ===
+        function openVmosModal(url) {
+            const modal = document.getElementById('vmosModal');
+            const iframe = document.getElementById('vmosIframe');
+            iframe.src = url; 
+            modal.style.display = 'block';
+        }
+
+        function closeVmosModal() {
+            const modal = document.getElementById('vmosModal');
+            const iframe = document.getElementById('vmosIframe');
+            modal.style.display = 'none';
+            iframe.src = ''; // Ngắt kết nối iframe để tránh chạy ngầm
+        }
+
+        // Bấm ra ngoài vùng đen để đóng
+        window.onclick = function(event) {
+            const modal = document.getElementById('vmosModal');
+            if (event.target == modal) closeVmosModal();
+        }
+
+        // === KHỞI TẠO BAN ĐẦU ===
+        checkAuth();
+    </script>
 </body>
 </html>
