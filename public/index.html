@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VMOS Share Manager</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#1e1e2e;color:#cdd6f4;min-height:100vh}
+  header{background:#181825;padding:14px 20px;border-bottom:1px solid #313244;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  h1{margin:0;font-size:17px}
+  .container{max-width:900px;margin:0 auto;padding:20px}
+  .login{background:#181825;padding:24px;border-radius:12px;border:1px solid #313244;max-width:400px;margin:50px auto}
+  .login input{width:100%;padding:10px 12px;background:#11111b;border:1px solid #45475a;border-radius:8px;color:#cdd6f4;font-size:14px;margin-bottom:12px;outline:none}
+  .login input:focus{border-color:#89b4fa}
+  .login button{width:100%;padding:10px;background:#89b4fa;color:#1e1e2e;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
+  .link-card{background:#181825;border:1px solid #313244;border-radius:10px;padding:14px;margin-bottom:12px}
+  .link-header{display:flex;justify-content:space-between;font-size:12px;color:#a6adc8;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+  .link-header .expiry{color:#f9e2af}
+  .link-header .countdown{color:#a6e3a1;font-weight:bold}
+  .link-header .expired{color:#f38ba8;font-weight:bold}
+  .link-body{display:flex;gap:8px}
+  .link-body input{flex:1;background:#11111b;border:1px solid #45475a;padding:8px 10px;border-radius:6px;color:#a6e3a1;font-size:12px;outline:none;font-family:monospace}
+  .btn-copy{background:#89b4fa;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;color:#1e1e2e;font-size:12px}
+  .btn-del{background:#f38ba8;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:bold;color:#1e1e2e;font-size:12px}
+  .email-tag{color:#cba6f7;font-size:11px;margin-top:6px;word-break:break-all}
+  .empty{text-align:center;padding:60px 20px;color:#6c7086}
+  .toolbar{display:flex;gap:8px;margin-bottom:16px;align-items:center}
+  .toolbar button{background:#313244;border:1px solid #45475a;color:#cdd6f4;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+  .error{color:#f38ba8;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔗 VMOS Share Manager</h1>
+  <button id="logoutBtn" style="background:#f38ba8;border:none;color:#1e1e2e;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:bold;display:none" onclick="logout()">Đăng xuất</button>
+</header>
+
+<div class="container">
+  <div class="login" id="loginBox">
+    <h2 style="margin:0 0 14px;font-size:16px">Nhập API Key</h2>
+    <input id="apiKeyInput" type="password" placeholder="API Key..." autocomplete="off">
+    <button onclick="login()">Đăng nhập</button>
+    <div class="error" id="loginError"></div>
+  </div>
+  <div id="mainBox" style="display:none">
+    <div class="toolbar">
+      <button onclick="loadLinks()">🔄 Tải lại</button>
+      <span id="countInfo" style="margin-left:auto;font-size:13px;color:#a6adc8"></span>
+    </div>
+    <div id="linksList"></div>
+  </div>
+</div>
+
+<script>
+let apiKey = localStorage.getItem('vmos_api_key') || '';
+
+async function login() {
+  const k = document.getElementById('apiKeyInput').value.trim();
+  if (!k) return;
+  apiKey = k; localStorage.setItem('vmos_api_key', k);
+  await tryLoad();
+}
+
+async function tryLoad() {
+  try {
+    const res = await fetch('/api/links', { headers: { 'X-Api-Key': apiKey } });
+    if (res.status === 401) {
+      document.getElementById('loginError').textContent = 'API Key không đúng!';
+      document.getElementById('loginBox').style.display = 'block';
+      document.getElementById('mainBox').style.display = 'none';
+      document.getElementById('logoutBtn').style.display = 'none';
+      return;
+    }
+    renderLinks(await res.json());
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('mainBox').style.display = 'block';
+    document.getElementById('logoutBtn').style.display = 'block';
+  } catch (e) {
+    document.getElementById('loginError').textContent = 'Lỗi: ' + e.message;
+  }
+}
+
+function logout() {
+  apiKey = ''; localStorage.removeItem('vmos_api_key'); location.reload();
+}
+
+function fmt(ms) {
+  if (ms <= 0) return 'Đã hết hạn';
+  const t = Math.floor(ms/1000);
+  const d = Math.floor(t/86400), h = Math.floor(t%86400/3600), m = Math.floor(t%3600/60), s = t%60;
+  const r = [];
+  if (d) r.push(d+'n'); if (h) r.push(h+'h'); if (m) r.push(m+'m'); if (s && !d) r.push(s+'s');
+  return r.join(' ') || '0s';
+}
+
+function renderLinks(links) {
+  const list = document.getElementById('linksList');
+  document.getElementById('countInfo').textContent = links.length + ' liên kết';
+  if (!links.length) {
+    list.innerHTML = '<div class="empty">📭 Chưa có liên kết nào<br><small>Dùng tool trên VMOS để đẩy liên kết lên</small></div>';
+    return;
+  }
+  list.innerHTML = links.map(item => {
+    const exp = item.expiryMs > 0 ? new Date(item.expiryMs).toLocaleString('vi-VN') : '';
+    const cd = item.expiryMs > 0 ? (item.expiryMs > Date.now() ? fmt(item.expiryMs - Date.now()) : 'Đã hết hạn') : '';
+    const cls = (item.expiryMs > 0 && item.expiryMs <= Date.now()) ? 'expired' : 'countdown';
+    return `<div class="link-card">
+      <div class="link-header">
+        <span class="expiry">⏳ ${item.time || exp || 'Không rõ'} · Lưu lúc ${new Date(item.savedAt).toLocaleString('vi-VN')}</span>
+        ${cd ? `<span class="${cls}" data-expiry="${item.expiryMs}">${cd}</span>` : ''}
+      </div>
+      <div class="link-body">
+        <input type="text" value="${item.link}" readonly onclick="this.select()">
+        <button class="btn-copy" data-link="${item.link}">Copy</button>
+        <button class="btn-del" data-id="${item.id}">🗑️</button>
+      </div>
+      ${item.email ? `<div class="email-tag">📧 ${item.email}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  list.querySelectorAll('.btn-copy').forEach(b => b.onclick = () => {
+    navigator.clipboard.writeText(b.dataset.link);
+    const o = b.textContent; b.textContent = '✓ Đã chép';
+    setTimeout(() => b.textContent = o, 1500);
+  });
+  list.querySelectorAll('.btn-del').forEach(b => b.onclick = async () => {
+    if (!confirm('Xóa liên kết này?')) return;
+    await fetch('/api/links/' + b.dataset.id, { method:'DELETE', headers:{'X-Api-Key':apiKey} });
+    loadLinks();
+  });
+}
+
+async function loadLinks() { await tryLoad(); }
+
+setInterval(() => {
+  document.querySelectorAll('.countdown,.expired').forEach(el => {
+    const exp = parseInt(el.dataset.expiry); if (!exp) return;
+    const r = exp - Date.now();
+    el.textContent = r > 0 ? fmt(r) : 'Đã hết hạn';
+    if (r <= 0) el.className = 'expired';
+  });
+}, 1000);
+
+setInterval(() => { if (apiKey && document.getElementById('mainBox').style.display !== 'none') loadLinks(); }, 30000);
+
+if (apiKey) tryLoad();
+</script>
+</body>
+</html>
