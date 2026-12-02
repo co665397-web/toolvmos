@@ -122,8 +122,7 @@
         /* ================= CỬA SỔ NỔI (FLOATING WINDOWS) ================= */
         #windows-container {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; /* Để chuột có thể click xuyên qua lớp container */
-            z-index: 9999;
+            pointer-events: none; z-index: 9999;
         }
 
         .vmos-window {
@@ -136,8 +135,7 @@
             border-radius: 8px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.7);
             display: flex; flex-direction: column;
-            pointer-events: auto; /* Bật lại tương tác cho cửa sổ */
-            overflow: hidden;
+            pointer-events: auto; overflow: hidden;
         }
 
         .vmos-window-header {
@@ -145,8 +143,7 @@
             background: var(--bg-header);
             border-bottom: 1px solid var(--border-color);
             display: flex; justify-content: space-between; align-items: center;
-            cursor: move; /* Hiển thị con trỏ kéo */
-            user-select: none;
+            cursor: move; user-select: none;
         }
         
         .vmos-window-title {
@@ -167,12 +164,10 @@
             width: 100%; height: 100%; border: none; display: block;
         }
 
-        /* Nút kéo góc để thay đổi kích thước (Resize handle) */
         .vmos-resize-handle {
             position: absolute; right: 0; bottom: 0;
             width: 20px; height: 20px;
-            cursor: nwse-resize; /* Con trỏ chéo */
-            z-index: 10;
+            cursor: nwse-resize; z-index: 10;
             background: linear-gradient(135deg, transparent 50%, var(--border-color) 50%);
         }
     </style>
@@ -202,24 +197,18 @@
         </div>
         
         <div id="loading" style="display:none; text-align:center; padding:20px;">Đang tải dữ liệu...</div>
-        <div id="link-list">
-            <!-- Link cards sẽ được render ở đây bằng JS -->
-        </div>
+        <div id="link-list"></div>
     </div>
 
     <!-- CONTAINER CHỨA CÁC CỬA SỔ NỔI -->
     <div id="windows-container"></div>
 
-    <!-- JAVASCRIPT LOGIC -->
     <script>
-        // === CẤU HÌNH API (Đổi lại nếu route backend của bạn khác) ===
         const API_BASE = '/api'; 
         
         let currentApiKey = localStorage.getItem('vmos_api_key') || '';
         let linksData = [];
-        let timerInterval = null;
-        
-        // Biến quản lý z-index cho cửa sổ
+        let timerInterval = null; // Biến quản lý duy nhất 1 bộ đếm
         let topZIndex = 10000;
 
         // === XỬ LÝ ĐĂNG NHẬP ===
@@ -255,7 +244,7 @@
             }
         }
 
-        // === GỌI API LẤY DANH SÁCH LINK ===
+        // === GỌI API ===
         async function fetchLinks() {
             const loading = document.getElementById('loading');
             const list = document.getElementById('link-list');
@@ -278,7 +267,7 @@
                 renderLinks();
             } catch (error) {
                 console.error(error);
-                list.innerHTML = `<div style="color:var(--accent-red); text-align:center; padding:20px;">Lỗi kết nối đến Server! (${error.message})</div>`;
+                list.innerHTML = `<div style="color:var(--accent-red); text-align:center; padding:20px;">Lỗi kết nối! (${error.message})</div>`;
             } finally {
                 loading.style.display = 'none';
             }
@@ -298,16 +287,25 @@
             linksData.forEach((item, index) => {
                 const linkId = item.id || index;
                 const linkUrl = item.link || item.url || '';
-                const expiryMs = item.expiryMs || Date.now();
                 
+                // CỰC KỲ QUAN TRỌNG: Xử lý thời gian linh hoạt từ server
+                let expValue = item.expiryMs || item.exp || item.expiry || 0;
+                if(typeof expValue === 'string') expValue = parseInt(expValue);
+                
+                const now = Date.now();
+                // Nếu thời gian server trả về < 10000000000 (nghĩa là nó đang trả về thời gian còn lại chứ không phải mốc thời gian)
+                if(expValue > 0 && expValue < 10000000000) {
+                    expValue = now + expValue;
+                }
+
                 const card = document.createElement('div');
                 card.className = 'link-card';
                 card.innerHTML = `
                     <div class="link-header">
                         <div class="link-expiry">
-                            ⏳ <span class="countdown" data-exp="${expiryMs}">Đang tính...</span>
+                            ⏳ <span class="countdown" data-exp="${expValue}">Đang tính...</span>
                         </div>
-                        <div class="link-saved">Lưu lúc: ${item.saved || new Date().toLocaleString('vi-VN')}</div>
+                        <div class="link-saved">Lưu lúc: ${item.saved || item.time || new Date().toLocaleString('vi-VN')}</div>
                     </div>
                     <div class="link-body">
                         <input type="text" class="link-input" value="${linkUrl}" readonly onclick="this.select()">
@@ -321,13 +319,25 @@
             startCountdown();
         }
 
-        // === ĐẾM NGƯỢC THỜI GIAN ===
+        // === ĐẾM NGƯỢC THỜI GIAN (ĐÃ SỬA LỖI CHẠY NHANH/TRÔI GIỜ) ===
         function startCountdown() {
-            if(timerInterval) clearInterval(timerInterval);
+            // Luôn xóa bộ đếm cũ trước khi tạo mới để tránh bị trùng lặp (Multi-interval)
+            if(timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
             const updateTime = () => {
+                const now = Date.now();
                 document.querySelectorAll('.countdown').forEach(el => {
                     const exp = parseInt(el.dataset.exp);
-                    const diff = exp - Date.now();
+                    
+                    if(isNaN(exp) || exp <= 0) {
+                        el.textContent = 'Không rõ';
+                        return;
+                    }
+
+                    const diff = exp - now;
                     if (diff <= 0) {
                         el.textContent = 'Hết hạn';
                         el.style.color = 'var(--accent-red)';
@@ -335,12 +345,15 @@
                         const h = Math.floor(diff / 3600000);
                         const m = Math.floor((diff % 3600000) / 60000);
                         const s = Math.floor((diff % 60000) / 1000);
-                        el.textContent = `${h}h ${m}m ${s}s`;
+                        
+                        // Định dạng hiển thị cho đẹp mắt (Ví dụ: 3h 09m 17s)
+                        el.textContent = `${h}h ${m.toString().padStart(2, '0')}m ${s.toString().padStart(2, '0')}s`;
                         el.style.color = 'var(--accent-green)';
                     }
                 });
             };
-            updateTime();
+            
+            updateTime(); // Chạy ngay lập tức để không bị trễ 1 giây
             timerInterval = setInterval(updateTime, 1000);
         }
 
@@ -364,30 +377,20 @@
             } catch (e) { alert('Lỗi kết nối khi xóa!'); }
         }
 
-        // =========================================================
-        // === TÍNH NĂNG CỬA SỔ NỔI ĐA NHIỆM (MULTI-WINDOW) ===
-        // =========================================================
-        
-        // Biến đếm để tạo độ lệch cho các cửa sổ mới (Cascade)
+        // === CỬA SỔ NỔI ĐA NHIỆM ===
         let windowCount = 0;
 
         function openFloatingWindow(url) {
             const container = document.getElementById('windows-container');
-            
-            // 1. Tạo khung cửa sổ
             const win = document.createElement('div');
             win.className = 'vmos-window';
             
-            // Tính toán vị trí so le (Cascade) để không đè lên nhau hoàn toàn
             const offset = (windowCount % 10) * 30;
             win.style.left = Math.min(10 + offset + window.innerWidth * 0.05, window.innerWidth - 400) + 'px';
             win.style.top = Math.min(10 + offset + window.innerHeight * 0.1, window.innerHeight - 300) + 'px';
             windowCount++;
-            
-            // Đưa cửa sổ mới lên trên cùng
             win.style.zIndex = ++topZIndex;
 
-            // 2. Tạo thanh tiêu đề
             const header = document.createElement('div');
             header.className = 'vmos-window-header';
             header.innerHTML = `
@@ -395,7 +398,6 @@
                 <span class="vmos-window-close" title="Đóng">&times;</span>
             `;
 
-            // 3. Tạo vùng chứa Iframe
             const content = document.createElement('div');
             content.className = 'vmos-window-content';
             const iframe = document.createElement('iframe');
@@ -403,98 +405,65 @@
             iframe.allowFullscreen = true;
             content.appendChild(iframe);
 
-            // 4. Tạo góc kéo để thay đổi kích thước
             const resizeHandle = document.createElement('div');
             resizeHandle.className = 'vmos-resize-handle';
 
-            // Ghép các phần tử lại
             win.appendChild(header);
             win.appendChild(content);
             win.appendChild(resizeHandle);
             container.appendChild(win);
 
-            // Sự kiện click để đưa cửa sổ lên trên cùng khi chọn
-            win.addEventListener('pointerdown', () => {
-                win.style.zIndex = ++topZIndex;
-            });
+            win.addEventListener('pointerdown', () => win.style.zIndex = ++topZIndex);
 
-            // Sự kiện click nút X để đóng
             header.querySelector('.vmos-window-close').addEventListener('pointerdown', (e) => {
-                e.stopPropagation(); // Không kích hoạt kéo thả
+                e.stopPropagation();
                 container.removeChild(win);
             });
 
-            // --- LOGIC KÉO THẢ CỬA SỔ (DRAG) ---
-            let isDragging = false;
-            let startX, startY, startLeft, startTop;
-
+            let isDragging = false, startX, startY, startLeft, startTop;
             header.addEventListener('pointerdown', (e) => {
-                if(e.target.classList.contains('vmos-window-close')) return; // Bỏ qua nếu bấm nút X
+                if(e.target.classList.contains('vmos-window-close')) return;
                 isDragging = true;
-                startX = e.clientX;
-                startY = e.clientY;
-                startLeft = win.offsetLeft;
-                startTop = win.offsetTop;
-                header.setPointerCapture(e.pointerId); // Giữ chuột/touch trên thanh header
+                startX = e.clientX; startY = e.clientY;
+                startLeft = win.offsetLeft; startTop = win.offsetTop;
+                header.setPointerCapture(e.pointerId);
             });
-
             header.addEventListener('pointermove', (e) => {
                 if (!isDragging) return;
-                const dx = e.clientX - startX;
-                const dy = e.clientY - startY;
-                
-                // Giới hạn không cho kéo ra ngoài màn hình quá nhiều
-                let newLeft = startLeft + dx;
-                let newTop = startTop + dy;
-                
+                let newLeft = startLeft + (e.clientX - startX);
+                let newTop = startTop + (e.clientY - startY);
                 if(newLeft < -win.offsetWidth + 100) newLeft = -win.offsetWidth + 100;
                 if(newLeft > window.innerWidth - 100) newLeft = window.innerWidth - 100;
                 if(newTop < 0) newTop = 0;
                 if(newTop > window.innerHeight - 50) newTop = window.innerHeight - 50;
-
-                win.style.left = newLeft + 'px';
-                win.style.top = newTop + 'px';
+                win.style.left = newLeft + 'px'; win.style.top = newTop + 'px';
             });
-
             header.addEventListener('pointerup', (e) => {
                 isDragging = false;
                 header.releasePointerCapture(e.pointerId);
             });
 
-            // --- LOGIC THAY ĐỔI KÍCH THƯỚC (RESIZE) ---
-            let isResizing = false;
-            let startWidth, startHeight, startResizeX, startResizeY;
-
+            let isResizing = false, startWidth, startHeight, startResizeX, startResizeY;
             resizeHandle.addEventListener('pointerdown', (e) => {
                 isResizing = true;
-                startResizeX = e.clientX;
-                startResizeY = e.clientY;
-                startWidth = win.offsetWidth;
-                startHeight = win.offsetHeight;
+                startResizeX = e.clientX; startResizeY = e.clientY;
+                startWidth = win.offsetWidth; startHeight = win.offsetHeight;
                 resizeHandle.setPointerCapture(e.pointerId);
-                e.stopPropagation(); // Ngăn kéo thả
+                e.stopPropagation();
             });
-
             resizeHandle.addEventListener('pointermove', (e) => {
                 if (!isResizing) return;
-                const dx = e.clientX - startResizeX;
-                const dy = e.clientY - startResizeY;
-                
-                // Cập nhật kích thước, giới hạn nhỏ nhất (Min width/height được set trong CSS)
-                let newWidth = startWidth + dx;
-                let newHeight = startHeight + dy;
-
+                let newWidth = startWidth + (e.clientX - startResizeX);
+                let newHeight = startHeight + (e.clientY - startResizeY);
                 win.style.width = Math.max(350, newWidth) + 'px';
                 win.style.height = Math.max(300, newHeight) + 'px';
             });
-
             resizeHandle.addEventListener('pointerup', (e) => {
                 isResizing = false;
                 resizeHandle.releasePointerCapture(e.pointerId);
             });
         }
 
-        // === KHỞI TẠO BAN ĐẦU ===
         checkAuth();
     </script>
 </body>
