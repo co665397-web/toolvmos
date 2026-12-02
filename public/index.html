@@ -30,6 +30,7 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
         }
 
         /* ================= HEADER ================= */
@@ -40,244 +41,139 @@
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid var(--border-color);
+            position: relative;
+            z-index: 10;
         }
 
-        header h1 {
-            font-size: 18px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        header h1 { font-size: 18px; display: flex; align-items: center; gap: 10px; }
 
         .btn-logout {
-            background-color: var(--accent-red);
-            color: var(--bg-base);
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
+            background-color: var(--accent-red); color: var(--bg-base);
+            border: none; padding: 8px 16px; border-radius: 6px;
+            font-weight: bold; cursor: pointer; transition: 0.2s;
         }
         .btn-logout:hover { opacity: 0.8; }
 
         /* ================= LOGIN ================= */
         #login-view {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+            flex: 1; display: flex; justify-content: center; align-items: center; padding: 20px;
         }
-
         .login-box {
-            background-color: var(--bg-surface);
-            padding: 30px;
-            border-radius: 10px;
-            width: 100%;
-            max-width: 400px;
-            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface); padding: 30px; border-radius: 10px;
+            width: 100%; max-width: 400px; border: 1px solid var(--border-color);
             box-shadow: 0 8px 24px rgba(0,0,0,0.5);
         }
-
-        .login-box h2 {
-            font-size: 16px;
-            margin-bottom: 15px;
-        }
-
+        .login-box h2 { font-size: 16px; margin-bottom: 15px; }
         .login-box input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 15px;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-            background-color: #f5f5f5;
-            font-size: 14px;
-            outline: none;
+            width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 6px;
+            border: 1px solid var(--border-color); background-color: #f5f5f5;
+            font-size: 14px; outline: none;
         }
-
         .login-box button {
-            width: 100%;
-            padding: 12px;
-            border-radius: 6px;
-            border: none;
-            background-color: var(--accent-blue);
-            color: var(--bg-base);
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 14px;
+            width: 100%; padding: 12px; border-radius: 6px; border: none;
+            background-color: var(--accent-blue); color: var(--bg-base);
+            font-weight: bold; cursor: pointer; font-size: 14px;
         }
-        .login-box button:hover { opacity: 0.8; }
 
         /* ================= MAIN DASHBOARD ================= */
         #main-view {
-            display: none;
-            flex: 1;
-            padding: 20px;
-            max-width: 900px;
-            margin: 0 auto;
-            width: 100%;
+            display: none; flex: 1; padding: 20px; max-width: 900px;
+            margin: 0 auto; width: 100%;
         }
-
         .toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
         }
-
         .btn-reload {
-            background-color: var(--bg-surface);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            gap: 5px;
+            background-color: var(--bg-surface); color: var(--text-main);
+            border: 1px solid var(--border-color); padding: 8px 16px;
+            border-radius: 6px; cursor: pointer; font-weight: bold;
+            display: flex; align-items: center; gap: 5px;
         }
-        .btn-reload:hover { background-color: var(--border-color); }
+        .link-count { color: var(--text-muted); font-size: 14px; }
 
-        .link-count {
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        /* Link List */
-        #link-list {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
+        #link-list { display: flex; flex-direction: column; gap: 15px; }
 
         .link-card {
-            background-color: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 15px;
+            background-color: var(--bg-surface); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 15px;
         }
-
         .link-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 13px;
-            margin-bottom: 12px;
+            display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 12px;
         }
-
-        .link-expiry {
-            color: var(--accent-green);
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .link-saved {
-            color: var(--text-muted);
-        }
-
-        .link-body {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
+        .link-expiry { color: var(--accent-green); display: flex; align-items: center; gap: 5px; }
+        .link-saved { color: var(--text-muted); }
+        .link-body { display: flex; gap: 10px; align-items: center; }
         .link-input {
-            flex: 1;
-            background-color: var(--bg-base);
-            color: var(--text-muted);
-            border: 1px solid var(--border-color);
-            padding: 10px;
-            border-radius: 6px;
-            font-size: 13px;
-            outline: none;
-            font-family: monospace;
+            flex: 1; background-color: var(--bg-base); color: var(--text-muted);
+            border: 1px solid var(--border-color); padding: 10px; border-radius: 6px;
+            font-size: 13px; outline: none; font-family: monospace;
         }
 
         .btn-action {
-            padding: 8px 14px;
-            border-radius: 6px;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 13px;
-            color: var(--bg-base);
-            transition: 0.2s;
+            padding: 8px 14px; border-radius: 6px; border: none;
+            font-weight: bold; cursor: pointer; font-size: 13px;
+            color: var(--bg-base); transition: 0.2s;
         }
         .btn-action:hover { opacity: 0.8; }
         .btn-open { background-color: var(--accent-green); }
         .btn-copy { background-color: var(--accent-blue); }
-        .btn-delete { 
-            background-color: var(--accent-red); 
-            padding: 8px 12px;
+        .btn-delete { background-color: var(--accent-red); padding: 8px 12px; }
+
+        /* ================= CỬA SỔ NỔI (FLOATING WINDOWS) ================= */
+        #windows-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; /* Để chuột có thể click xuyên qua lớp container */
+            z-index: 9999;
         }
 
-        /* ================= MODAL IFRAME ================= */
-        .vmos-modal {
-            display: none; 
-            position: fixed; 
-            z-index: 99999; 
-            left: 0; top: 0; 
-            width: 100%; height: 100%; 
-            background-color: rgba(0,0,0,0.85); 
-            backdrop-filter: blur(4px);
-        }
-        
-        .vmos-modal-content {
-            position: relative;
+        .vmos-window {
+            position: absolute;
+            top: 10vh; left: 10vw;
+            width: 800px; height: 600px;
+            min-width: 350px; min-height: 300px;
             background-color: var(--bg-surface);
-            margin: 2% auto;
-            padding: 0;
             border: 1px solid var(--border-color);
-            border-radius: 10px;
-            width: 95%; 
-            max-width: 1200px;
-            height: 92vh;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.8);
-            display: flex;
-            flex-direction: column;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            display: flex; flex-direction: column;
+            pointer-events: auto; /* Bật lại tương tác cho cửa sổ */
+            overflow: hidden;
         }
 
-        .vmos-modal-header {
-            padding: 12px 20px;
+        .vmos-window-header {
+            padding: 10px 15px;
             background: var(--bg-header);
             border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-radius: 10px 10px 0 0;
-            font-weight: bold;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: move; /* Hiển thị con trỏ kéo */
+            user-select: none;
+        }
+        
+        .vmos-window-title {
+            font-weight: bold; font-size: 14px; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis; max-width: 80%;
         }
 
-        .vmos-close {
-            color: var(--accent-red);
-            font-size: 28px;
-            font-weight: bold;
-            cursor: pointer;
-            line-height: 1;
+        .vmos-window-close {
+            color: var(--accent-red); font-size: 24px; font-weight: bold;
+            cursor: pointer; line-height: 1; padding: 0 5px;
+        }
+        .vmos-window-close:hover { color: #ff0000; }
+
+        .vmos-window-content {
+            flex: 1; width: 100%; background: #fff; position: relative;
+        }
+        .vmos-window-content iframe {
+            width: 100%; height: 100%; border: none; display: block;
         }
 
-        .vmos-iframe-container {
-            flex: 1;
-            width: 100%;
-            overflow: hidden;
-            border-radius: 0 0 10px 10px;
-            background: #fff;
-        }
-
-        .vmos-iframe-container iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-
-        /* Loading Spinner */
-        .spinner {
-            display: none;
-            text-align: center;
-            padding: 20px;
-            color: var(--text-muted);
+        /* Nút kéo góc để thay đổi kích thước (Resize handle) */
+        .vmos-resize-handle {
+            position: absolute; right: 0; bottom: 0;
+            width: 20px; height: 20px;
+            cursor: nwse-resize; /* Con trỏ chéo */
+            z-index: 10;
+            background: linear-gradient(135deg, transparent 50%, var(--border-color) 50%);
         }
     </style>
 </head>
@@ -305,24 +201,14 @@
             <span class="link-count" id="link-count">0 liên kết</span>
         </div>
         
-        <div class="spinner" id="loading">Đang tải dữ liệu...</div>
+        <div id="loading" style="display:none; text-align:center; padding:20px;">Đang tải dữ liệu...</div>
         <div id="link-list">
             <!-- Link cards sẽ được render ở đây bằng JS -->
         </div>
     </div>
 
-    <!-- MODAL CỬA SỔ NỔI -->
-    <div id="vmosModal" class="vmos-modal">
-        <div class="vmos-modal-content">
-            <div class="vmos-modal-header">
-                <span>🌐 Xem trước liên kết chia sẻ</span>
-                <span class="vmos-close" onclick="closeVmosModal()">&times;</span>
-            </div>
-            <div class="vmos-iframe-container">
-                <iframe id="vmosIframe" src="" allowfullscreen></iframe>
-            </div>
-        </div>
-    </div>
+    <!-- CONTAINER CHỨA CÁC CỬA SỔ NỔI -->
+    <div id="windows-container"></div>
 
     <!-- JAVASCRIPT LOGIC -->
     <script>
@@ -332,6 +218,9 @@
         let currentApiKey = localStorage.getItem('vmos_api_key') || '';
         let linksData = [];
         let timerInterval = null;
+        
+        // Biến quản lý z-index cho cửa sổ
+        let topZIndex = 10000;
 
         // === XỬ LÝ ĐĂNG NHẬP ===
         function handleLogin() {
@@ -375,7 +264,6 @@
             list.innerHTML = '';
 
             try {
-                // Thay đổi endpoint này nếu server.js của bạn dùng route khác
                 const res = await fetch(`${API_BASE}/links`, {
                     headers: { 'x-api-key': currentApiKey } 
                 });
@@ -384,7 +272,6 @@
                     alert('API Key không hợp lệ hoặc đã hết hạn!');
                     return logout();
                 }
-
                 if(!res.ok) throw new Error('Lỗi tải dữ liệu');
 
                 linksData = await res.json();
@@ -409,8 +296,6 @@
             }
 
             linksData.forEach((item, index) => {
-                // Lưu ý: Tùy thuộc vào data trả về từ server (id, link, expiryMs, time...), bạn cần map lại cho đúng.
-                // Ở đây tôi giả định data trả về có dạng: { id, link, expiryMs, saved }
                 const linkId = item.id || index;
                 const linkUrl = item.link || item.url || '';
                 const expiryMs = item.expiryMs || Date.now();
@@ -422,33 +307,27 @@
                         <div class="link-expiry">
                             ⏳ <span class="countdown" data-exp="${expiryMs}">Đang tính...</span>
                         </div>
-                        <div class="link-saved">
-                            Lưu lúc: ${item.saved || new Date().toLocaleString('vi-VN')}
-                        </div>
+                        <div class="link-saved">Lưu lúc: ${item.saved || new Date().toLocaleString('vi-VN')}</div>
                     </div>
                     <div class="link-body">
                         <input type="text" class="link-input" value="${linkUrl}" readonly onclick="this.select()">
-                        <button class="btn-action btn-open" onclick="openVmosModal('${linkUrl}')">Mở</button>
+                        <button class="btn-action btn-open" onclick="openFloatingWindow('${linkUrl}')">Mở</button>
                         <button class="btn-action btn-copy" onclick="copyLink(this, '${linkUrl}')">Copy</button>
                         <button class="btn-action btn-delete" onclick="deleteLink('${linkId}')">🗑️</button>
                     </div>
                 `;
                 list.appendChild(card);
             });
-
             startCountdown();
         }
 
         // === ĐẾM NGƯỢC THỜI GIAN ===
         function startCountdown() {
             if(timerInterval) clearInterval(timerInterval);
-            
             const updateTime = () => {
                 document.querySelectorAll('.countdown').forEach(el => {
                     const exp = parseInt(el.dataset.exp);
-                    const now = Date.now();
-                    const diff = exp - now;
-
+                    const diff = exp - Date.now();
                     if (diff <= 0) {
                         el.textContent = 'Hết hạn';
                         el.style.color = 'var(--accent-red)';
@@ -476,40 +355,143 @@
         async function deleteLink(id) {
             if(!confirm('Bạn có chắc chắn muốn xóa link này?')) return;
             try {
-                // Thay đổi endpoint này nếu server.js của bạn dùng route khác
                 const res = await fetch(`${API_BASE}/links/${id}`, {
                     method: 'DELETE',
                     headers: { 'x-api-key': currentApiKey }
                 });
-                if(res.ok) {
-                    fetchLinks(); // Tải lại danh sách
-                } else {
-                    alert('Xóa thất bại!');
-                }
-            } catch (e) {
-                alert('Lỗi kết nối khi xóa!');
-            }
+                if(res.ok) fetchLinks();
+                else alert('Xóa thất bại!');
+            } catch (e) { alert('Lỗi kết nối khi xóa!'); }
         }
 
-        // === XỬ LÝ CỬA SỔ NỔI (MODAL) ===
-        function openVmosModal(url) {
-            const modal = document.getElementById('vmosModal');
-            const iframe = document.getElementById('vmosIframe');
-            iframe.src = url; 
-            modal.style.display = 'block';
-        }
+        // =========================================================
+        // === TÍNH NĂNG CỬA SỔ NỔI ĐA NHIỆM (MULTI-WINDOW) ===
+        // =========================================================
+        
+        // Biến đếm để tạo độ lệch cho các cửa sổ mới (Cascade)
+        let windowCount = 0;
 
-        function closeVmosModal() {
-            const modal = document.getElementById('vmosModal');
-            const iframe = document.getElementById('vmosIframe');
-            modal.style.display = 'none';
-            iframe.src = ''; // Ngắt kết nối iframe để tránh chạy ngầm
-        }
+        function openFloatingWindow(url) {
+            const container = document.getElementById('windows-container');
+            
+            // 1. Tạo khung cửa sổ
+            const win = document.createElement('div');
+            win.className = 'vmos-window';
+            
+            // Tính toán vị trí so le (Cascade) để không đè lên nhau hoàn toàn
+            const offset = (windowCount % 10) * 30;
+            win.style.left = Math.min(10 + offset + window.innerWidth * 0.05, window.innerWidth - 400) + 'px';
+            win.style.top = Math.min(10 + offset + window.innerHeight * 0.1, window.innerHeight - 300) + 'px';
+            windowCount++;
+            
+            // Đưa cửa sổ mới lên trên cùng
+            win.style.zIndex = ++topZIndex;
 
-        // Bấm ra ngoài vùng đen để đóng
-        window.onclick = function(event) {
-            const modal = document.getElementById('vmosModal');
-            if (event.target == modal) closeVmosModal();
+            // 2. Tạo thanh tiêu đề
+            const header = document.createElement('div');
+            header.className = 'vmos-window-header';
+            header.innerHTML = `
+                <span class="vmos-window-title" title="${url}">🌐 ${url}</span>
+                <span class="vmos-window-close" title="Đóng">&times;</span>
+            `;
+
+            // 3. Tạo vùng chứa Iframe
+            const content = document.createElement('div');
+            content.className = 'vmos-window-content';
+            const iframe = document.createElement('iframe');
+            iframe.src = url;
+            iframe.allowFullscreen = true;
+            content.appendChild(iframe);
+
+            // 4. Tạo góc kéo để thay đổi kích thước
+            const resizeHandle = document.createElement('div');
+            resizeHandle.className = 'vmos-resize-handle';
+
+            // Ghép các phần tử lại
+            win.appendChild(header);
+            win.appendChild(content);
+            win.appendChild(resizeHandle);
+            container.appendChild(win);
+
+            // Sự kiện click để đưa cửa sổ lên trên cùng khi chọn
+            win.addEventListener('pointerdown', () => {
+                win.style.zIndex = ++topZIndex;
+            });
+
+            // Sự kiện click nút X để đóng
+            header.querySelector('.vmos-window-close').addEventListener('pointerdown', (e) => {
+                e.stopPropagation(); // Không kích hoạt kéo thả
+                container.removeChild(win);
+            });
+
+            // --- LOGIC KÉO THẢ CỬA SỔ (DRAG) ---
+            let isDragging = false;
+            let startX, startY, startLeft, startTop;
+
+            header.addEventListener('pointerdown', (e) => {
+                if(e.target.classList.contains('vmos-window-close')) return; // Bỏ qua nếu bấm nút X
+                isDragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                startLeft = win.offsetLeft;
+                startTop = win.offsetTop;
+                header.setPointerCapture(e.pointerId); // Giữ chuột/touch trên thanh header
+            });
+
+            header.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                
+                // Giới hạn không cho kéo ra ngoài màn hình quá nhiều
+                let newLeft = startLeft + dx;
+                let newTop = startTop + dy;
+                
+                if(newLeft < -win.offsetWidth + 100) newLeft = -win.offsetWidth + 100;
+                if(newLeft > window.innerWidth - 100) newLeft = window.innerWidth - 100;
+                if(newTop < 0) newTop = 0;
+                if(newTop > window.innerHeight - 50) newTop = window.innerHeight - 50;
+
+                win.style.left = newLeft + 'px';
+                win.style.top = newTop + 'px';
+            });
+
+            header.addEventListener('pointerup', (e) => {
+                isDragging = false;
+                header.releasePointerCapture(e.pointerId);
+            });
+
+            // --- LOGIC THAY ĐỔI KÍCH THƯỚC (RESIZE) ---
+            let isResizing = false;
+            let startWidth, startHeight, startResizeX, startResizeY;
+
+            resizeHandle.addEventListener('pointerdown', (e) => {
+                isResizing = true;
+                startResizeX = e.clientX;
+                startResizeY = e.clientY;
+                startWidth = win.offsetWidth;
+                startHeight = win.offsetHeight;
+                resizeHandle.setPointerCapture(e.pointerId);
+                e.stopPropagation(); // Ngăn kéo thả
+            });
+
+            resizeHandle.addEventListener('pointermove', (e) => {
+                if (!isResizing) return;
+                const dx = e.clientX - startResizeX;
+                const dy = e.clientY - startResizeY;
+                
+                // Cập nhật kích thước, giới hạn nhỏ nhất (Min width/height được set trong CSS)
+                let newWidth = startWidth + dx;
+                let newHeight = startHeight + dy;
+
+                win.style.width = Math.max(350, newWidth) + 'px';
+                win.style.height = Math.max(300, newHeight) + 'px';
+            });
+
+            resizeHandle.addEventListener('pointerup', (e) => {
+                isResizing = false;
+                resizeHandle.releasePointerCapture(e.pointerId);
+            });
         }
 
         // === KHỞI TẠO BAN ĐẦU ===
