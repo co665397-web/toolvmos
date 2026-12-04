@@ -1,6 +1,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -35,7 +36,17 @@ function esc(s) {
     }[c]));
 }
 
-async function notifyEmail({ link, time, expiryMs, email }) {
+// Các link đã báo mail (nhớ trong bộ nhớ, không bị ảnh hưởng khi xóa/hết hạn link)
+const notified = new Set();
+
+// Tạo mã nhận diện từ token trong link (nếu không có token thì dùng cả link)
+function dedupKeyOf(link) {
+    const m = String(link).match(/token=([\w-]+)/i);
+    const base = m ? m[1].toUpperCase() : String(link).trim();
+    return crypto.createHash('sha1').update(base).digest('hex');
+}
+
+async function notifyEmail({ link, time, expiryMs, email, dedupKey }) {
     const url = process.env.MAIL_WEBHOOK_URL;
     if (!url) {
         console.log('[mail] Chưa cấu hình MAIL_WEBHOOK_URL, bỏ qua');
@@ -55,6 +66,7 @@ async function notifyEmail({ link, time, expiryMs, email }) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 secret: process.env.MAIL_SECRET,
+                dedupKey,
                 subject: '🔔 VMOS Share: có mã chia sẻ mới',
                 html: `
                     <h3>Có liên kết chia sẻ mới được gửi vào web</h3>
@@ -67,9 +79,13 @@ async function notifyEmail({ link, time, expiryMs, email }) {
             }),
             signal: AbortSignal.timeout(20000)
         });
-        console.log('[mail] Kết quả:', await res.text());
+        const text = (await res.text()).trim();
+        console.log('[mail] Kết quả:', text);
+        // Gửi lỗi thật sự thì cho phép thử lại ở lần sau
+        if (text !== 'ok' && text !== 'duplicate') notified.delete(dedupKey);
     } catch (e) {
         console.error('[mail] Gửi lỗi:', e.message);
+        notified.delete(dedupKey);
     }
 }
 
@@ -80,10 +96,7 @@ app.post('/api/links', (req, res) => {
     const { link, time, expiryMs, email } = req.body || {};
     if (!link || typeof link !== 'string') return res.status(400).json({ error: 'Invalid link' });
     
-    const old = load();
-    const isNew = !old.some(i => i.link === link);   // link này đã có trước đó chưa?
-
-    const data = old.filter(i => i.link !== link);
+    const data = load().filter(i => i.link !== link);
     data.push({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         link, time: time || 'Không xác định',
@@ -94,9 +107,11 @@ app.post('/api/links', (req, res) => {
     save(data);
     console.log('[+] Đã nhận link mới:', link);
 
-    // Gửi thông báo về Gmail (chỉ khi là link mới, không chờ để khỏi làm chậm phản hồi)
-    if (isNew) {
-        notifyEmail({ link, time, expiryMs: Number(expiryMs) || 0, email });
+    // Gửi mail một lần duy nhất cho mỗi token
+    const dedupKey = dedupKeyOf(link);
+    if (!notified.has(dedupKey)) {
+        notified.add(dedupKey);
+        notifyEmail({ link, time, expiryMs: Number(expiryMs) || 0, email, dedupKey });
     }
 
     res.json({ ok: true });
