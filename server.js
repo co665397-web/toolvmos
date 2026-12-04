@@ -28,6 +28,51 @@ function load() { try { return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); }
 function save(d) { try { fs.writeFileSync(DATA_FILE, JSON.stringify(d, null, 2)); } catch (e) { console.error(e); } }
 function checkKey(req) { return (req.headers['x-api-key'] || req.query.key) === API_KEY; }
 
+// --- GỬI THÔNG BÁO VỀ GMAIL (qua Google Apps Script) ---
+function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+async function notifyEmail({ link, time, expiryMs, email }) {
+    const url = process.env.MAIL_WEBHOOK_URL;
+    if (!url) {
+        console.log('[mail] Chưa cấu hình MAIL_WEBHOOK_URL, bỏ qua');
+        return;
+    }
+    try {
+        const nowVN = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+        const hetHan = expiryMs > Date.now()
+            ? new Date(expiryMs).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
+            : 'Không rõ';
+        const linkHtml = /^https?:\/\//i.test(link)
+            ? `<a href="${esc(link)}">${esc(link)}</a>`
+            : esc(link);
+
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                secret: process.env.MAIL_SECRET,
+                subject: '🔔 VMOS Share: có mã chia sẻ mới',
+                html: `
+                    <h3>Có liên kết chia sẻ mới được gửi vào web</h3>
+                    <p><b>Link:</b> ${linkHtml}</p>
+                    <p><b>Thời gian còn lại:</b> ${esc(time || 'Không xác định')}</p>
+                    <p><b>Hết hạn lúc:</b> ${esc(hetHan)}</p>
+                    <p><b>Tài khoản:</b> ${esc(email || 'Không có')}</p>
+                    <p><b>Nhận lúc:</b> ${esc(nowVN)}</p>
+                `
+            }),
+            signal: AbortSignal.timeout(20000)
+        });
+        console.log('[mail] Kết quả:', await res.text());
+    } catch (e) {
+        console.error('[mail] Gửi lỗi:', e.message);
+    }
+}
+
 // 4. CÁC ROUTE API
 // Nhận link từ tool
 app.post('/api/links', (req, res) => {
@@ -35,7 +80,10 @@ app.post('/api/links', (req, res) => {
     const { link, time, expiryMs, email } = req.body || {};
     if (!link || typeof link !== 'string') return res.status(400).json({ error: 'Invalid link' });
     
-    const data = load().filter(i => i.link !== link);
+    const old = load();
+    const isNew = !old.some(i => i.link === link);   // link này đã có trước đó chưa?
+
+    const data = old.filter(i => i.link !== link);
     data.push({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         link, time: time || 'Không xác định',
@@ -45,6 +93,12 @@ app.post('/api/links', (req, res) => {
     });
     save(data);
     console.log('[+] Đã nhận link mới:', link);
+
+    // Gửi thông báo về Gmail (chỉ khi là link mới, không chờ để khỏi làm chậm phản hồi)
+    if (isNew) {
+        notifyEmail({ link, time, expiryMs: Number(expiryMs) || 0, email });
+    }
+
     res.json({ ok: true });
 });
 
